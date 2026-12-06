@@ -2,7 +2,7 @@
 session_start();
 require_once __DIR__ . '/db.php';
 
-$adminPass = getenv('ADMIN_PASSWORD') ?: 'hoang2026';
+$adminPass = getenv('ADMIN_PASSWORD') ?: '';
 
 if (isset($_GET['logout'])) {
     session_destroy();
@@ -12,7 +12,7 @@ if (isset($_GET['logout'])) {
 
 $loginError = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['password'])) {
-    if (hash_equals($adminPass, $_POST['password'])) {
+    if ($adminPass !== '' && hash_equals($adminPass, $_POST['password'])) {
         $_SESSION['bio_admin_logged_in'] = true;
         header('Location: admin.php');
         exit;
@@ -134,7 +134,7 @@ function h($str) {
       <?php endif; ?>
       <form method="POST" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold mb-1.5">Mật khẩu (mặc định: hoang2026)</label>
+          <label class="block text-xs font-semibold mb-1.5">Mật khẩu quản trị</label>
           <input type="password" name="password" required class="w-full rounded-xl px-3.5 py-2.5 text-sm bg-white/80 border border-slate-300 outline-none focus:border-indigo-500" />
         </div>
         <button type="submit" class="w-full py-3 rounded-2xl text-sm font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:opacity-95 cursor-pointer">
