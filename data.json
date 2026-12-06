@@ -1,0 +1,75 @@
+{
+  "brandName": "Hoàng",
+  "musicUrl": "https://sensible-bronze-c6gnu0fp.edgeone.dev/",
+  "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=400&q=80",
+  "bio": "Xây dựng thương hiệu số chuyên nghiệp, thiết kế Website Bio cá nhân cao cấp và Landing Page chuẩn chuyển đổi, tối ưu trải nghiệm trên mọi thiết bị.",
+  "footerText": "© 2026 Hoàng. All rights reserved.",
+  "socials": [
+    {
+      "name": "Facebook",
+      "url": "https://facebook.com/"
+    },
+    {
+      "name": "Zalo",
+      "url": "https://zalo.me/"
+    },
+    {
+      "name": "TikTok",
+      "url": "https://tiktok.com/"
+    }
+  ],
+  "services": [
+    {
+      "id": "bio-web",
+      "title": "Thiết kế Website Bio Cá Nhân",
+      "shortDesc": "Giao diện kính mờ sang trọng, chuẩn mobile, dễ dàng chia sẻ qua QR & NFC.",
+      "detailDesc": "Thiết kế trọn gói trang Bio cá nhân mang dấu ấn riêng, tối ưu tốc độ tải trang, tích hợp đầy đủ mạng xã hội, thông tin liên hệ chạm để sao chép và hiệu ứng Liquid Glass hiện đại."
+    },
+    {
+      "id": "landing-page",
+      "title": "Thiết kế Landing Page Chuyển Đổi",
+      "shortDesc": "Bố cục thuyết phục, tối ưu chạy quảng cáo và thu hút khách hàng tiềm năng.",
+      "detailDesc": "Xây dựng Landing Page giới thiệu sản phẩm hoặc dịch vụ với cấu trúc rõ ràng, tốc độ mượt mà, tương thích hoàn hảo trên điện thoại và máy tính giúp gia tăng tỷ lệ chuyển đổi."
+    },
+    {
+      "id": "brand-identity",
+      "title": "Xây dựng Thương Hiệu Số",
+      "shortDesc": "Đồng bộ hình ảnh, màu sắc và phong cách hiển thị chuyên nghiệp trên đa nền tảng.",
+      "detailDesc": "Tư vấn và thiết lập hệ thống nhận diện cá nhân trực tuyến nhất quán từ trang Bio, ảnh đại diện, đến cách trình bày dịch vụ giúp tạo dựng niềm tin ngay từ cái nhìn đầu tiên."
+    }
+  ],
+  "products": [
+    {
+      "id": "prod-liquid-bio",
+      "title": "Template Bio Liquid Glass",
+      "shortDesc": "Mẫu Bio kính mờ cao cấp, hỗ trợ Dark/Light Mode và cấu hình tập trung.",
+      "detailDesc": "Bộ giao diện Bio cá nhân phong cách Liquid Glass thế hệ mới, chạy mượt trên mọi nền tảng hosting, dễ dàng tùy biến toàn bộ nội dung qua trang quản trị.",
+      "image": "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      "id": "prod-nfc-kit",
+      "title": "Combo Thẻ NFC & Bio Cá Nhân",
+      "shortDesc": "Chạm nhẹ mở ngay hồ sơ số chuyên nghiệp, phù hợp gặp gỡ đối tác.",
+      "detailDesc": "Giải pháp kết hợp giữa thẻ NFC thông minh và trang Bio cá nhân thiết kế riêng, giúp bạn chia sẻ thông tin liên hệ và dịch vụ chỉ với một lần chạm điện thoại.",
+      "image": "https://images.unsplash.com/photo-1557683316-973673baf926?auto=format&fit=crop&w=600&q=80"
+    }
+  ],
+  "contacts": [
+    {
+      "label": "Số điện thoại",
+      "value": "0901 234 567"
+    },
+    {
+      "label": "Email",
+      "value": "hoang.digital@gmail.com"
+    },
+    {
+      "label": "Website",
+      "value": "https://hoang.bio.vn"
+    },
+    {
+      "label": "Địa chỉ",
+      "value": "TP. Hồ Chí Minh, Việt Nam"
+    }
+  ]
+}
