@@ -1,8 +1,52 @@
 <?php
 
+function getBioDbUrl(): string
+{
+    return getenv('DATABASE_URL') ?: getenv('POSTGRES_URL') ?: '';
+}
+
+function neonHttpQuery(string $dbUrl, string $query, array $params = []): ?array
+{
+    $parts = parse_url($dbUrl);
+    if (!$parts || empty($parts['host'])) {
+        return null;
+    }
+
+    $endpoint = 'https://' . $parts['host'] . '/sql';
+    $payload = json_encode(['query' => $query, 'params' => $params], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+    $ch = curl_init($endpoint);
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 10,
+        CURLOPT_HTTPHEADER => [
+            'Content-Type: application/json',
+            'Neon-Connection-String: ' . $dbUrl,
+        ],
+        CURLOPT_POSTFIELDS => $payload,
+    ]);
+
+    $resp = curl_exec($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $err = curl_error($ch);
+    curl_close($ch);
+
+    if ($resp === false || $httpCode >= 400) {
+        throw new RuntimeException('Neon HTTP SQL error (' . $httpCode . '): ' . ($err ?: $resp));
+    }
+
+    $decoded = json_decode($resp, true);
+    return is_array($decoded) ? $decoded : null;
+}
+
 function getBioPdo(): ?PDO
 {
-    $dbUrl = getenv('DATABASE_URL') ?: getenv('POSTGRES_URL') ?: '';
+    if (!extension_loaded('pdo_pgsql')) {
+        return null;
+    }
+
+    $dbUrl = getBioDbUrl();
     if ($dbUrl === '') {
         return null;
     }
@@ -40,26 +84,50 @@ function loadBioData(): array
     $localFile = __DIR__ . '/data.json';
     $tmpFile = '/tmp/data.json';
     $defaultData = file_exists($localFile) ? (json_decode(file_get_contents($localFile), true) ?: []) : [];
+    $dbUrl = getBioDbUrl();
 
-    try {
-        $pdo = getBioPdo();
-        if ($pdo) {
-            $stmt = $pdo->query('SELECT data FROM bio_settings WHERE id = 1 LIMIT 1');
-            $row = $stmt->fetch();
-            if ($row && !empty($row['data'])) {
-                $decoded = json_decode($row['data'], true);
+    if ($dbUrl !== '') {
+        try {
+            $pdo = getBioPdo();
+            if ($pdo) {
+                $stmt = $pdo->query('SELECT data FROM bio_settings WHERE id = 1 LIMIT 1');
+                $row = $stmt->fetch();
+                if ($row && !empty($row['data'])) {
+                    $decoded = json_decode($row['data'], true);
+                    if (is_array($decoded)) {
+                        return $decoded;
+                    }
+                }
+                $seedJson = json_encode($defaultData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                $ins = $pdo->prepare('INSERT INTO bio_settings (id, data) VALUES (1, :data) ON CONFLICT (id) DO NOTHING');
+                $ins->execute([':data' => $seedJson]);
+                return $defaultData;
+            }
+
+            // Fallback to Neon HTTP SQL API if pdo_pgsql is not installed
+            neonHttpQuery(
+                $dbUrl,
+                'CREATE TABLE IF NOT EXISTS bio_settings (id INT PRIMARY KEY, data JSONB NOT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)'
+            );
+            $res = neonHttpQuery($dbUrl, 'SELECT data FROM bio_settings WHERE id = 1 LIMIT 1');
+            $rows = $res['rows'] ?? [];
+            if (!empty($rows[0]['data'])) {
+                $raw = $rows[0]['data'];
+                $decoded = is_string($raw) ? json_decode($raw, true) : $raw;
                 if (is_array($decoded)) {
                     return $decoded;
                 }
             }
-            // Seed initial data from data.json if table is empty
             $seedJson = json_encode($defaultData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-            $ins = $pdo->prepare('INSERT INTO bio_settings (id, data) VALUES (1, :data) ON CONFLICT (id) DO NOTHING');
-            $ins->execute([':data' => $seedJson]);
+            neonHttpQuery(
+                $dbUrl,
+                'INSERT INTO bio_settings (id, data) VALUES (1, $1::jsonb) ON CONFLICT (id) DO NOTHING',
+                [$seedJson]
+            );
             return $defaultData;
+        } catch (Throwable $e) {
+            // Fall through to file-based storage
         }
-    } catch (Throwable $e) {
-        // Fall through to file-based storage
     }
 
     $readFile = file_exists($tmpFile) ? $tmpFile : $localFile;
@@ -70,20 +138,34 @@ function loadBioData(): array
 function saveBioData(array $data): array
 {
     $encoded = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $dbUrl = getBioDbUrl();
 
-    try {
-        $pdo = getBioPdo();
-        if ($pdo) {
-            $stmt = $pdo->prepare(
-                'INSERT INTO bio_settings (id, data, updated_at)
-                 VALUES (1, :data, CURRENT_TIMESTAMP)
-                 ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = CURRENT_TIMESTAMP'
+    if ($dbUrl !== '') {
+        try {
+            $pdo = getBioPdo();
+            if ($pdo) {
+                $stmt = $pdo->prepare(
+                    'INSERT INTO bio_settings (id, data, updated_at)
+                     VALUES (1, :data, CURRENT_TIMESTAMP)
+                     ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = CURRENT_TIMESTAMP'
+                );
+                $stmt->execute([':data' => $encoded]);
+                return ['ok' => true, 'message' => 'Đã lưu vĩnh viễn vào Database (PostgreSQL)!'];
+            }
+
+            neonHttpQuery(
+                $dbUrl,
+                'CREATE TABLE IF NOT EXISTS bio_settings (id INT PRIMARY KEY, data JSONB NOT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)'
             );
-            $stmt->execute([':data' => $encoded]);
-            return ['ok' => true, 'message' => 'Đã lưu vĩnh viễn vào Database (PostgreSQL)!'];
+            neonHttpQuery(
+                $dbUrl,
+                'INSERT INTO bio_settings (id, data, updated_at) VALUES (1, $1::jsonb, CURRENT_TIMESTAMP) ON CONFLICT (id) DO UPDATE SET data = EXCLUDED.data, updated_at = CURRENT_TIMESTAMP',
+                [$encoded]
+            );
+            return ['ok' => true, 'message' => 'Đã lưu vĩnh viễn vào Database (Neon PostgreSQL)!'];
+        } catch (Throwable $e) {
+            return ['ok' => false, 'message' => 'Lỗi Database: ' . $e->getMessage()];
         }
-    } catch (Throwable $e) {
-        return ['ok' => false, 'message' => 'Lỗi Database: ' . $e->getMessage()];
     }
 
     $localFile = __DIR__ . '/data.json';
