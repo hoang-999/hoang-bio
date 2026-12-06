@@ -1,6 +1,6 @@
 {
   "brandName": "Hoàng",
-  "musicUrl": "https://sensible-bronze-c6gnu0fp.edgeone.dev/",
+  "musicUrl": "/music.mp3",
   "avatar": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=400&q=80",
   "bio": "Xây dựng thương hiệu số chuyên nghiệp, thiết kế Website Bio cá nhân cao cấp và Landing Page chuẩn chuyển đổi, tối ưu trải nghiệm trên mọi thiết bị.",
   "footerText": "© 2026 Hoàng. All rights reserved.",
@@ -65,7 +65,7 @@
     },
     {
       "label": "Website",
-      "value": "https://hoang.bio.vn"
+      "value": "https://hoangbio.vercel.app"
     },
     {
       "label": "Địa chỉ",

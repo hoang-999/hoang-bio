@@ -11,6 +11,7 @@
     { "src": "/(.*\\.(json|env|bak|log))$", "status": 403 },
     { "src": "/api/db\\.php", "status": 403 },
     { "src": "/db\\.php", "status": 403 },
+    { "src": "/music\\.mp3", "dest": "/music.mp3" },
     { "src": "/admin", "dest": "/api/admin.php" },
     { "src": "/admin.php", "dest": "/api/admin.php" },
     { "src": "/(.*)", "dest": "/api/index.php" }

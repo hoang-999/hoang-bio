@@ -659,7 +659,37 @@ $bioDesc = htmlspecialchars($bioData['bio'] ?? '', ENT_QUOTES, 'UTF-8');
       eqIcon.classList.toggle("eq-playing", playing);
     }
 
-    musicBtn.addEventListener("click", async () => {
+    async function tryPlayMusic() {
+      if (isPlaying) return;
+      setMusicUI(true);
+      try {
+        if (!audioEl) {
+          audioEl = new Audio(BIO_CONFIG.musicUrl);
+          audioEl.loop = true;
+          audioEl.crossOrigin = "anonymous";
+        }
+        await audioEl.play();
+      } catch {
+        setMusicUI(false);
+        const unlock = async () => {
+          document.removeEventListener("click", unlock);
+          document.removeEventListener("touchstart", unlock);
+          if (!isPlaying) {
+            setMusicUI(true);
+            try {
+              await audioEl.play();
+            } catch {
+              startAmbientChill();
+            }
+          }
+        };
+        document.addEventListener("click", unlock, { once: true });
+        document.addEventListener("touchstart", unlock, { once: true });
+      }
+    }
+
+    musicBtn.addEventListener("click", async (e) => {
+      e.stopPropagation();
       if (isPlaying) {
         if (audioEl) audioEl.pause();
         stopAmbientChill();
@@ -681,6 +711,7 @@ $bioDesc = htmlspecialchars($bioData['bio'] ?? '', ENT_QUOTES, 'UTF-8');
 
     window.addEventListener("load", () => {
       setTimeout(() => document.getElementById("preloader").classList.add("hidden-loader"), 450);
+      tryPlayMusic();
     });
   </script>
 </body>
