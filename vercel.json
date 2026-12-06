@@ -1,15 +1,15 @@
 {
   "functions": {
-    "index.php": {
+    "api/index.php": {
       "runtime": "vercel-php@0.7.1"
     },
-    "admin.php": {
+    "api/admin.php": {
       "runtime": "vercel-php@0.7.1"
     }
   },
   "routes": [
-    { "src": "/admin", "dest": "/admin.php" },
-    { "src": "/admin.php", "dest": "/admin.php" },
-    { "src": "/(.*)", "dest": "/index.php" }
+    { "src": "/admin", "dest": "/api/admin.php" },
+    { "src": "/admin.php", "dest": "/api/admin.php" },
+    { "src": "/(.*)", "dest": "/api/index.php" }
   ]
 }
