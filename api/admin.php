@@ -25,6 +25,17 @@ $isLoggedIn = !empty($_SESSION['bio_admin_logged_in']);
 $saveMessage = '';
 $saveError = '';
 
+if ($isLoggedIn && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'reset_default') {
+    $defaultFile = __DIR__ . '/data.json';
+    $defaultData = file_exists($defaultFile) ? (json_decode(file_get_contents($defaultFile), true) ?: []) : [];
+    $res = saveBioData($defaultData);
+    if ($res['ok']) {
+        $saveMessage = 'Đã nạp lại toàn bộ dữ liệu chuẩn từ data.json vào Database!';
+    } else {
+        $saveError = $res['message'];
+    }
+}
+
 if ($isLoggedIn && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'save') {
     $current = loadBioData();
 
@@ -153,6 +164,10 @@ function h($str) {
           <p class="text-xs text-slate-500">Chỉnh sửa nội dung và lưu trực tiếp</p>
         </div>
         <div class="flex items-center gap-2">
+          <form method="POST" onsubmit="return confirm('Nạp lại toàn bộ dữ liệu mặc định từ data.json vào Database?');" class="inline">
+            <input type="hidden" name="action" value="reset_default" />
+            <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 cursor-pointer">Nạp lại từ data.json</button>
+          </form>
           <a href="index.php" target="_blank" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50">Xem trang Bio</a>
           <a href="admin.php?logout=1" class="px-4 py-2 rounded-xl text-xs font-semibold text-red-600 bg-red-50 border border-red-200 hover:bg-red-100">Đăng xuất</a>
         </div>
