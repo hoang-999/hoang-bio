@@ -2,7 +2,13 @@
 
 function getBioDbUrl(): string
 {
-    return getenv('DATABASE_URL') ?: getenv('POSTGRES_URL') ?: '';
+    foreach (['DATABASE_URL', 'POSTGRES_URL', 'POSTGRES_URL_NON_POOLING'] as $key) {
+        $val = $_ENV[$key] ?? $_SERVER[$key] ?? getenv($key);
+        if (is_string($val) && $val !== '') {
+            return $val;
+        }
+    }
+    return '';
 }
 
 function neonHttpQuery(string $dbUrl, string $query, array $params = []): ?array
